@@ -1,0 +1,56 @@
+name: Environment Variables
+
+# -------------------------------------------------------------------
+# WORKFLOW-LEVEL env: available to every job and step in this file.
+# -------------------------------------------------------------------
+env:
+  APP_NAME: "my-learning-app"
+  GREETING: "Hello from the workflow level"
+
+on: push
+
+jobs:
+  show-env-vars:
+    runs-on: ubuntu-latest
+
+    # -----------------------------------------------------------------
+    # JOB-LEVEL env: available to all steps inside this job only.
+    # If a name clashes with workflow-level, the job-level value wins.
+    # -----------------------------------------------------------------
+    env:
+      ENVIRONMENT: "development"
+
+    steps:
+
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      # Accessing a workflow-level variable in a shell command.
+      - name: Print workflow-level variable
+        run: |
+          echo "App name: $APP_NAME"
+          echo "Environment: $ENVIRONMENT"
+
+      # STEP-LEVEL env: only visible inside this one step.
+      # Here we override the global GREETING for this step only.
+      - name: Print step-level override
+        env:
+          GREETING: "Hello from the step level — I override the global!"
+        run: echo "$GREETING"
+
+      # After the step above, GREETING goes back to its global value.
+      - name: Confirm global value is restored
+        run: echo "Back to global: $GREETING"
+
+      # GitHub automatically injects many built-in variables.
+      # They are always available without declaring them yourself.
+      - name: Print GitHub built-in variables
+        run: |
+          echo "Repository : $GITHUB_REPOSITORY"
+          echo "Branch     : $GITHUB_REF_NAME"
+          echo "Commit SHA : $GITHUB_SHA"
+          echo "Runner OS  : $RUNNER_OS"
+
+      # Variables are also accessible inside Python via os.environ.
+      - name: Run Python (reads env vars)
+        run: python3 print_env.py

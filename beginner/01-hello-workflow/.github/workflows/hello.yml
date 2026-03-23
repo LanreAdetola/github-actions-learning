@@ -1,0 +1,26 @@
+# The name of this workflow — shown in the Actions tab on GitHub
+name: Hello Workflow
+
+# 'on' defines what triggers this workflow.
+# Here it runs whenever a commit is pushed to any branch.
+on: push
+
+# A workflow is made up of one or more jobs.
+jobs:
+
+  # 'say-hello' is the job ID — you can name it anything (no spaces).
+  say-hello:
+
+    # The type of machine (runner) this job executes on.
+    runs-on: ubuntu-latest
+
+    # Steps are the individual tasks inside a job.
+    # They run one after another, in order.
+    steps:
+
+      # Each step can have a 'name' that appears in the Actions log.
+      - name: Say hello
+        # 'run' executes shell commands directly on the runner.
+        run: |
+          echo "Hello from GitHub Actions! 👋"
+          echo "The workflow was triggered by: ${{ github.event_name }}"

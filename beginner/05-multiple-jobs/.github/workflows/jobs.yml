@@ -1,0 +1,44 @@
+name: Multiple Jobs
+
+on: push
+
+jobs:
+
+  # ---------------------------------------------------------------
+  # job-a and job-b have no 'needs:' field, so GitHub starts both
+  # of them immediately and at the same time (parallel execution).
+  # Each runs on its own separate virtual machine.
+  # ---------------------------------------------------------------
+
+  job-a:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Simulate work in Job A
+        run: |
+          echo "🔵 Job A started"
+          sleep 5
+          echo "🔵 Job A finished"
+
+  job-b:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Simulate work in Job B
+        run: |
+          echo "🟢 Job B started"
+          sleep 3
+          echo "🟢 Job B finished"
+
+  # ---------------------------------------------------------------
+  # job-c uses 'needs:' to declare that it depends on both job-a
+  # and job-b. GitHub will not start job-c until BOTH of the other
+  # jobs have completed successfully.
+  # ---------------------------------------------------------------
+
+  job-c:
+    runs-on: ubuntu-latest
+    needs: [job-a, job-b]   # Wait for both jobs above to succeed
+    steps:
+      - name: Run after A and B
+        run: |
+          echo "🟡 Job C started — both A and B must have passed to reach here."
+          echo "   Note: this is a fresh runner. Files from A and B do not exist here."
