@@ -1,0 +1,28 @@
+name: Run Code
+
+on: push
+
+jobs:
+  run-scripts:
+    runs-on: ubuntu-latest
+
+    steps:
+
+      # Before we can use files from our repository, we need to
+      # check them out onto the runner. This action is provided
+      # by GitHub and is the standard first step in most workflows.
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      # Ubuntu runners come with Python 3 pre-installed.
+      # We just call 'python3' and point it at our script file.
+      - name: Run Python script
+        run: python3 beginner/03-run-code/hello.py
+
+      # Ubuntu runners also have the .NET SDK available.
+      # We compile the C# file with 'dotnet-script' or use csc directly.
+      # Here we use the Mono C# compiler (csc) which is pre-installed.
+      - name: Compile and run C#
+        run: |
+          mcs beginner/03-run-code/HelloWorld.cs -out:HelloWorld.exe
+          mono HelloWorld.exe

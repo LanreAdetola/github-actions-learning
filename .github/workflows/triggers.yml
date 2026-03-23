@@ -1,0 +1,53 @@
+name: Triggers
+
+# -------------------------------------------------------------------
+# 'on' can listen for multiple events at once.
+# Each event can be further filtered.
+# -------------------------------------------------------------------
+on:
+
+  # Fires when commits are pushed — but ONLY to 'main' or any
+  # branch starting with 'release/' (e.g. release/1.0, release/2.3).
+  # Pushing to any other branch (e.g. 'feature/x') will NOT trigger this.
+  push:
+    branches:
+      - main
+      - "release/**"   # ** matches any characters, including slashes
+
+  # Fires when a pull request is opened, updated, or synchronized —
+  # but ONLY for PRs targeting the 'main' branch.
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  show-trigger-info:
+    runs-on: ubuntu-latest
+
+    steps:
+
+      # github.event_name tells us which event fired the workflow.
+      # github.ref tells us which branch or ref was involved.
+      - name: Print trigger information
+        run: |
+          echo "=============================="
+          echo "Event that triggered workflow:"
+          echo "  ${{ github.event_name }}"
+          echo ""
+          echo "Branch / ref:"
+          echo "  ${{ github.ref }}"
+          echo ""
+          echo "Actor (who triggered it):"
+          echo "  ${{ github.actor }}"
+          echo "=============================="
+
+      # This step runs only when the trigger was a push.
+      # The 'if:' condition uses an expression to check the event name.
+      - name: Push-specific message
+        if: ${{ github.event_name == 'push' }}
+        run: echo "📦 This run was triggered by a direct push to a branch."
+
+      # This step runs only when the trigger was a pull request.
+      - name: Pull-request-specific message
+        if: ${{ github.event_name == 'pull_request' }}
+        run: echo "🔀 This run was triggered by a pull request."
